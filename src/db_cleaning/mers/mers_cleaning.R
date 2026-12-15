@@ -25,6 +25,11 @@ article_cleaning <- function(df){
   #Two papers have "Journal Article" in the issue column, remove those
   df$issue[df$issue == "Journal Article"] <- NA
 
+  ## Covidence ids 15284, 14508, and 15949 are duplicates, remove
+  df <- filter(df, covidence_id != 15284)
+  df <- filter(df, covidence_id != 14508)
+  df <- filter(df, covidence_id != 15949)
+
   return (df)
 }
 
@@ -102,6 +107,11 @@ param_cleaning <- function(df){
   ## Covidence #12025 has an error, we need to set the risk factor outcome to "Death" for all 4:
   df[(df$covidence_id==12025) & (df$parameter_type=="Risk factors"),
      "riskfactor_outcome"] <- "Death"
+
+  ## Covidence ids 15284, 14508, and 15949 are duplicates, remove
+  df <- filter(df, covidence_id != 15284)
+  df <- filter(df, covidence_id != 14508)
+  df <- filter(df, covidence_id != 15949)
 
   #Kim (2015) has extracted the lower bounds incorrectly
   df[(df$access_param_id == "055_001"),
