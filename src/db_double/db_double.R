@@ -2,7 +2,7 @@
 # Task to identify entries of double extracted data that match or do not match
 # between extractors
 
-library(orderly2)
+library(orderly)
 orderly_strict_mode()
 orderly_parameters(pathogen = NULL)
 orderly_artefact(
@@ -72,17 +72,20 @@ model_exclude_cols <- c("Name_data_entry",
 model_notes_col <- NULL
 model_id_col <- NULL
 
-if (pathogen %in% c("NIPAH")){
-  outbreak_exclude_cols <- c(outbreak_exclude_cols, "Outbreak_data_ID")
-
-  qa_notes_col <- "qa_notes"
-  qa_id_col <- "ID"
+if (pathogen %in% c("NIPAH", "MERS")){
   param_notes_col <- "parameter_notes"
   param_id_col <- "Parameter_data_ID"
   outbreak_notes_col <- "outbreak_notes"
   outbreak_id_col <- "Outbreak_data_ID"
   model_notes_col <- "model_notes"
   model_id_col <- "Model_data_ID"
+
+  if (pathogen %in% c("NIPAH")){
+    outbreak_exclude_cols <- c(outbreak_exclude_cols, "Outbreak_data_ID")
+
+    qa_notes_col <- "qa_notes"
+    qa_id_col <- "ID"
+  }
 }
 
 
@@ -145,14 +148,18 @@ if (pathogen %in% c('LASSA', 'OROV',  "ZIKA", 'NIPAH')){
   )
 }
 
+
 # The fixing files don't need the new IDs for now as they change each time
 # db_extraction is run and they complicate merging the fixing files
 if (pathogen != 'LASSA' & pathogen != 'ZIKA') {
   qa_discordant <- qa_discordant %>% select(-ID)
   param_discordant <- param_discordant %>% select(-c(ID, Parameter_data_ID))
   model_discordant <- model_discordant %>% select(-c(ID, Model_data_ID))
-  outbreak_discordant <- outbreak_discordant |> select(-c(ID, Outbreak_data_ID))
+
+  if (pathogen != 'MERS'){
+    outbreak_discordant <- outbreak_discordant |> select(-c(ID, Outbreak_data_ID))
   }
+}
 
 # Create files
 write_csv(qa_match, "qa_matching.csv")
@@ -165,7 +172,7 @@ write_csv(model_match, "models_matching.csv")
 write_csv(model_discordant, "models_fixing.csv")
 
 # Empty outbreaks for Ebola - amend this for other pathogens
-if (pathogen %in% c('EBOLA','SARS')) {
+if (pathogen %in% c('EBOLA','SARS', 'MERS')) {
   file.create("outbreaks_matching.csv")
   file.create("outbreaks_fixing.csv")
 }

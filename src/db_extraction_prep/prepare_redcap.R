@@ -1,6 +1,6 @@
 library(cli)
 library(ids)
-library(orderly2)
+library(orderly)
 library(readr)
 library(tools)
 library(yaml)
@@ -415,6 +415,7 @@ add_article_cols <- function(input_df, article_df, cols_to_add, join_col, start)
 
 clean_dates <- function(date){
   # Correct possible common user input corrects
+  date <- gsub("/", "-", date)
   date <- gsub("-{2,}", "-", date)
   date <- gsub("(\\d{4})-(xx)(\\d{2})", "\\1-\\2-\\3", date)
   date <- gsub("(\\d{4})-(\\d{2})(xx)", "\\1-\\2-\\3", date)
@@ -424,7 +425,7 @@ clean_dates <- function(date){
   return (date)
 }
 
-split_data_column <- function(input_df, date_col){
+split_date_column <- function(input_df, date_col){
   # dynamically determines whether day is in the first or last column
   # assumes month is always second
   input_date_vec <- as.character(input_df[[date_col]])
@@ -466,9 +467,9 @@ check_raw_cols_mapping <- function(raw_df_list,
                                    raw_in_mapping=TRUE){
   if(!is.null(tables_to_stack)){
     colnames_vec <- unlist(
-      sapply(df_raw_list, function(df) unique(gsub("_\\d+", "", colnames(df)))))
+      sapply(raw_df_list, function(df) unique(gsub("_\\d+", "", colnames(df)))))
   }else{
-    colnames_vec <- unlist(sapply(df_raw_list, colnames))
+    colnames_vec <- unlist(sapply(raw_df_list, colnames))
   }
 
   input_col_vec <- mapping_df[["input_col"]]
@@ -619,6 +620,8 @@ generate_report <- function(df_list,
                                         decorator_char="-",
                                         header_length,
                                         newline=TRUE)
+    tnm_text <- ""
+
     if(length(id_mapping_rep_list[["cov_id_error_list"]])>0){
       cov_id_error_ids <- unlist(id_mapping_rep_list[["cov_id_error_list"]])
       cov_id_error_names <- names(cov_id_error_ids)
@@ -1033,7 +1036,7 @@ if (!is.null(date_cols_to_split)){
     cli_inform(paste("Expanding the following ", name, "table date columns:",
                      paste(date_cols_to_split[[name]], collapse=", ")))
     for (col in date_cols_to_split[[name]]){
-      target_df_clean_list[[name]] <- split_data_column(target_df_clean_list[[name]],
+      target_df_clean_list[[name]] <- split_date_column(target_df_clean_list[[name]],
                                                         col)
     }
   }
